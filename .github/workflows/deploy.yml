@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild every 6 hours so the Facebook feed stays current (Facebook image
+  # URLs also expire after a few days). Times are UTC.
+  schedule:
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 # Permissions needed for the GitHub Pages deployment
@@ -39,8 +43,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Facebook feed for the "อัปเดตล่าสุด" section. Set these in
+      # Settings → Secrets and variables → Actions. If missing or the token
+      # is invalid, the build still succeeds and the section is hidden.
       - name: Build static site
         run: npm run build
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

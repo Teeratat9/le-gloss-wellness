@@ -21,6 +21,8 @@ import Navbar from '@/components/Navbar';
 import GalleryCarousel from '@/components/GalleryCarousel';
 import RevealWrapper from '@/components/RevealWrapper';
 import AboutPhotoSlider from '@/components/AboutPhotoSlider';
+import LatestPosts from '@/components/LatestPosts';
+import { getFacebookPosts } from '@/lib/facebook';
 import { asset } from '@/lib/config';
 
 // ── Clinic constants ─────────────────────────────────────────────
@@ -106,7 +108,9 @@ const testimonials = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const posts = await getFacebookPosts(6);
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* JSON-LD Structured Data for SEO */}
@@ -116,12 +120,12 @@ export default function Home() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': ['HealthAndBeautyBusiness', 'MedicalBusiness'],
-            '@id': 'https://legloss-wellness.com/#business',
+            '@id': 'https://leglosswellness.com/#business',
             name: 'Le Gloss Wellness Clinic',
             alternateName: 'เลอกลอส เวลเนส คลินิก',
             description:
               'Le Gloss Wellness Clinic คลินิกความงามและเวลเนสระดับพรีเมียม ย่านอารีย์ กรุงเทพฯ ดูแลโดยทีมแพทย์',
-            image: 'https://legloss-wellness.com/reception-1.jpg',
+            image: 'https://leglosswellness.com/reception-1.jpg',
             telephone: '+66982299782',
             priceRange: '$$',
             areaServed: 'อารีย์ กรุงเทพมหานคร',
@@ -149,7 +153,7 @@ export default function Home() {
           }),
         }}
       />
-      <Navbar />
+      <Navbar showLatest={posts.length > 0} />
 
       <main>
         <RevealWrapper>
@@ -419,6 +423,9 @@ export default function Home() {
               </div>
             </div>
           </section>
+
+          {/* Latest Facebook posts — hidden when the feed is unavailable */}
+          <LatestPosts posts={posts} pageUrl={FB_URL} />
 
           {/* Reviews / Social proof */}
           <section id="reviews" className="bg-[var(--warm-white)]" style={{ padding: 'clamp(2.5rem, 8vw, 6rem) 4%' }}>

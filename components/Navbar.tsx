@@ -8,11 +8,13 @@ import { asset } from "@/lib/config";
 const navLinks = [
   { href: "#services", label: "บริการ" },
   { href: "#about", label: "เกี่ยวกับเรา" },
+  { href: "#latest", label: "อัปเดต" },
   { href: "#reviews", label: "รีวิว" },
   { href: "#contact", label: "ติดต่อ" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ showLatest = false }: { showLatest?: boolean }) {
+  const links = showLatest ? navLinks : navLinks.filter((link) => link.href !== "#latest");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -48,7 +50,7 @@ export default function Navbar() {
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -99,7 +101,7 @@ export default function Navbar() {
       {isMobileMenuOpen && (
         <div className="md:hidden bg-[var(--warm-white)] border-t border-[var(--border-light)]">
           <div className="px-4 py-4 space-y-3">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
