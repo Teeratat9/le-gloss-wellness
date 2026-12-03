@@ -16,6 +16,16 @@ export interface FacebookPost {
   permalink_url: string;
 }
 
+export interface FacebookVideo {
+  id: string;
+  source?: string;
+  picture?: string;
+  description?: string;
+  created_time: string;
+  permalink_url: string;
+  title?: string;
+}
+
 export type KnowledgeCategory = 'wellness' | 'face' | 'skinbooster' | 'machine';
 
 export interface FacebookKnowledgePost extends FacebookPost {
@@ -108,6 +118,11 @@ function getFacebookFeed(): Promise<FacebookPost[]> {
   return feed;
 }
 
+/** Latest posts with a photo, for the "ผลงานที่ผ่านมา" gallery. */
+export async function getFacebookPosts(limit = 60): Promise<FacebookPost[]> {
+  return (await getFacebookFeed()).filter((post) => post.full_picture).slice(0, limit);
+}
+
 /** Posts tagged #รีวิวจากลูกค้าจริง (or #รีวิวลูกค้าจริง). */
 export async function getFacebookReviewPosts(limit = 60): Promise<FacebookPost[]> {
   return (await getFacebookFeed())
@@ -166,6 +181,34 @@ export async function getFacebookPageReviews(limit = 12): Promise<FacebookPageRe
     return reviews;
   } catch (error) {
     console.warn('Facebook page reviews fetch skipped:', error);
+    return [];
+  }
+}
+
+/** Latest page videos for the hero slider (same as The Gloss Clinic). */
+export async function getFacebookVideos(limit = 5): Promise<FacebookVideo[]> {
+  try {
+    const auth = await getPageAuth();
+    if (!auth) return [];
+    const params = new URLSearchParams({
+      fields: 'id,source,picture,description,created_time,permalink_url,title',
+      limit: String(limit),
+      access_token: auth.token,
+    });
+    const response = await fetch(
+      `https://graph.facebook.com/${FACEBOOK_API_VERSION}/${auth.pageId}/videos?${params.toString()}`
+    );
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      console.warn('Facebook videos fetch failed:', response.status, body?.error?.message);
+      return [];
+    }
+    const data = (await response.json()) as { data?: FacebookVideo[] };
+    const videos = (data.data || []).filter((v) => v.source);
+    console.log(`Facebook: fetched ${videos.length} videos`);
+    return videos;
+  } catch (error) {
+    console.warn('Facebook videos fetch skipped:', error);
     return [];
   }
 }

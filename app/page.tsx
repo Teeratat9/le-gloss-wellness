@@ -21,7 +21,8 @@ import AboutPhotoSlider from '@/components/AboutPhotoSlider';
 import ResultsSection from '@/components/ResultsSection';
 import KnowledgeSection from '@/components/KnowledgeSection';
 import FacebookReviewCards from '@/components/FacebookReviewCards';
-import { getFacebookReviewPosts, getFacebookKnowledgePosts, getFacebookPageReviews } from '@/lib/facebook';
+import { getFacebookPosts, getFacebookReviewPosts, getFacebookKnowledgePosts, getFacebookPageReviews, getFacebookVideos } from '@/lib/facebook';
+import HeroVideo from '@/components/HeroVideo';
 import { asset } from '@/lib/config';
 import { FacebookIcon, InstagramIcon, LineIcon, TikTokIcon } from '@/components/BrandIcons';
 
@@ -109,10 +110,12 @@ const testimonials = [
 ];
 
 export default async function Home() {
-  const [reviewPosts, knowledgePosts, pageReviews] = await Promise.all([
+  const [reviewPosts, knowledgePosts, pageReviews, videos, galleryPosts] = await Promise.all([
     getFacebookReviewPosts(60),
     getFacebookKnowledgePosts(60),
     getFacebookPageReviews(12),
+    getFacebookVideos(5),
+    getFacebookPosts(60),
   ]);
   const resultPosts = reviewPosts.filter((post) => post.full_picture);
 
@@ -231,7 +234,12 @@ export default async function Home() {
                 </div>
               </div>
 
-              {/* Hero image */}
+              {/* Hero: latest Facebook videos like The Gloss; clinic photo if none */}
+              {videos.length > 0 ? (
+              <div className="lg:justify-self-end w-full flex justify-center lg:justify-end">
+                <HeroVideo videos={videos} />
+              </div>
+              ) : (
               <div className="relative animate-fade-up lg:justify-self-end w-full">
                 <div className="aspect-[4/5] max-h-[560px] w-full rounded-[1.5rem] overflow-hidden shadow-xl">
                   <img
@@ -249,6 +257,7 @@ export default async function Home() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </section>
 
@@ -277,7 +286,7 @@ export default async function Home() {
           </div>
 
           {/* Gallery */}
-          <GalleryCarousel />
+          <GalleryCarousel posts={galleryPosts} />
 
           {/* About Section */}
           <section id="about" className="bg-[var(--warm-white)]" style={{ padding: 'clamp(2rem, 6vw, 4rem) 4%' }}>
