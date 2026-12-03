@@ -45,7 +45,7 @@ jobs:
 
       # Facebook feed for the "อัปเดตล่าสุด" section. Set these in
       # Settings → Secrets and variables → Actions. If missing or the token
-      # is invalid, the build still succeeds and the section is hidden.
+      # is invalid, the build still succeeds using lib/latest-posts.ts.
       - name: Build static site
         run: npm run build
         env:
