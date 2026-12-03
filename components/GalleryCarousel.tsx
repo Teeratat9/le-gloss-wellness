@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { asset } from '@/lib/config';
 
@@ -27,17 +27,38 @@ export default function GalleryCarousel() {
   const images = galleryImages;
   const totalItems = images.length;
 
+  // Step by one measured card + gap, and stop once the last card is in view.
+  // (Stepping by 100% of the track ignored the gap and the 2–3 cards per view
+  // on tablet/desktop, so most slides scrolled past the end into blank space.)
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState({ step: 0, visible: 1 });
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new ResizeObserver(() => {
+      const card = track.firstElementChild as HTMLElement | null;
+      if (!card) return;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const step = card.offsetWidth + gap;
+      setLayout({ step, visible: Math.max(1, Math.round((track.clientWidth + gap) / step)) });
+    });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
+  const positions = Math.max(1, totalItems - layout.visible + 1);
+  const index = currentIndex % positions;
+
   // Auto-slide every 4 seconds
   useEffect(() => {
-    if (totalItems <= 1) return;
+    if (positions <= 1) return;
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % totalItems);
+      setCurrentIndex((prev) => (prev + 1) % positions);
     }, 4000);
     return () => clearInterval(interval);
-  }, [totalItems]);
+  }, [positions]);
 
-  const goNext = () => setCurrentIndex((prev) => (prev + 1) % totalItems);
-  const goPrev = () => setCurrentIndex((prev) => (prev - 1 + totalItems) % totalItems);
+  const goNext = () => setCurrentIndex((prev) => (prev + 1) % positions);
+  const goPrev = () => setCurrentIndex((prev) => (prev - 1 + positions) % positions);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -104,9 +125,10 @@ export default function GalleryCarousel() {
         {/* Responsive card-based carousel */}
         <div className="overflow-hidden" style={{ maxWidth: '1200px', margin: '0 auto' }}>
           <div
+            ref={trackRef}
             className="flex gap-4 md:gap-6 transition-transform duration-500 ease-out"
             style={{
-              transform: `translateX(-${currentIndex * 100}%)`,
+              transform: `translateX(-${index * layout.step}px)`,
             }}
           >
             {images.map((img, i) => (
@@ -130,12 +152,12 @@ export default function GalleryCarousel() {
 
         {/* Dots */}
         <div className="flex justify-center gap-2 mt-6 md:mt-8">
-          {images.map((_, i) => (
+          {Array.from({ length: positions }).map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrentIndex(i)}
               className={`w-2 h-2 rounded-full border-none cursor-pointer transition-all duration-400 ${
-                i === currentIndex ? 'bg-[var(--gold)] w-7 rounded-[5px]' : 'bg-[var(--border-light)]'
+                i === index ? 'bg-[var(--gold)] w-7 rounded-[5px]' : 'bg-[var(--border-light)]'
               }`}
               aria-label={`Go to image ${i + 1}`}
             />

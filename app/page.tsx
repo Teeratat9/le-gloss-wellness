@@ -1,13 +1,9 @@
 import {
-  Camera,
   Car,
-  CircleDot,
   Clock,
   Droplet,
   HeartPulse,
   MapPin,
-  MessageCircle,
-  Music2,
   Phone,
   Quote,
   Scale,
@@ -27,6 +23,7 @@ import KnowledgeSection from '@/components/KnowledgeSection';
 import FacebookReviewCards from '@/components/FacebookReviewCards';
 import { getFacebookReviewPosts, getFacebookKnowledgePosts, getFacebookPageReviews } from '@/lib/facebook';
 import { asset } from '@/lib/config';
+import { FacebookIcon, InstagramIcon, LineIcon, TikTokIcon } from '@/components/BrandIcons';
 
 // ── Clinic constants ─────────────────────────────────────────────
 const TEL = '098-2299-782';
@@ -511,13 +508,13 @@ export default async function Home() {
               {/* Social buttons */}
               <div className="flex flex-wrap gap-3 justify-center reveal">
                 <a href={FB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-[0.86rem] text-[var(--brown-text)] border border-[var(--border-light)] bg-[var(--warm-white)] transition-all duration-300 hover:border-[var(--gold)] hover:-translate-y-0.5">
-                  <CircleDot className="w-4 h-4 text-[var(--gold)]" strokeWidth={2} /> Facebook
+                  <FacebookIcon className="w-4 h-4 text-[#1877F2]" /> Facebook
                 </a>
                 <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-[0.86rem] text-[var(--brown-text)] border border-[var(--border-light)] bg-[var(--warm-white)] transition-all duration-300 hover:border-[var(--gold)] hover:-translate-y-0.5">
-                  <Camera className="w-4 h-4 text-[var(--gold)]" strokeWidth={2} /> Instagram
+                  <InstagramIcon className="w-4 h-4 text-[#E4405F]" /> Instagram
                 </a>
                 <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-[0.86rem] text-[var(--brown-text)] border border-[var(--border-light)] bg-[var(--warm-white)] transition-all duration-300 hover:border-[var(--gold)] hover:-translate-y-0.5">
-                  <Music2 className="w-4 h-4 text-[var(--gold)]" strokeWidth={2} /> TikTok
+                  <TikTokIcon className="w-4 h-4 text-[#000]" /> TikTok
                 </a>
               </div>
             </div>
@@ -570,19 +567,19 @@ export default async function Home() {
                     <a href={TEL_HREF} className="hover:text-[var(--gold)] transition-colors">{TEL}</a>
                   </div>
                   <div className="flex items-center gap-3 text-[0.9rem] text-[var(--brown-text)] font-light">
-                    <MessageCircle className="w-5 h-5 text-[var(--gold)] flex-shrink-0" strokeWidth={1.7} />
+                    <LineIcon className="w-5 h-5 text-[#06C755] flex-shrink-0" />
                     <span>LINE: <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--gold)] transition-colors">{LINE_ID}</a></span>
                   </div>
                   <div className="flex items-center gap-3 text-[0.9rem] text-[var(--brown-text)] font-light">
-                    <Camera className="w-5 h-5 text-[var(--gold)] flex-shrink-0" strokeWidth={1.7} />
+                    <InstagramIcon className="w-5 h-5 text-[#E4405F] flex-shrink-0" />
                     <span>IG: <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--gold)] transition-colors">leglosswellnessclinic</a></span>
                   </div>
                   <div className="flex items-center gap-3 text-[0.9rem] text-[var(--brown-text)] font-light">
-                    <Music2 className="w-5 h-5 text-[var(--gold)] flex-shrink-0" strokeWidth={1.7} />
+                    <TikTokIcon className="w-5 h-5 text-[#000] flex-shrink-0" />
                     <span>TikTok: <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--gold)] transition-colors">Leglosswellness.ari</a></span>
                   </div>
                   <div className="flex items-center gap-3 text-[0.9rem] text-[var(--brown-text)] font-light">
-                    <CircleDot className="w-5 h-5 text-[var(--gold)] flex-shrink-0" strokeWidth={1.7} />
+                    <FacebookIcon className="w-5 h-5 text-[#1877F2] flex-shrink-0" />
                     <span>Facebook: <a href={FB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--gold)] transition-colors">Le Gloss Wellness Clinic</a></span>
                   </div>
                 </div>
@@ -626,7 +623,7 @@ export default async function Home() {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white text-[0.9rem] transition-all duration-300 hover:-translate-y-0.5"
                 style={{ background: '#06C755' }}
               >
-                <MessageCircle className="w-4 h-4" strokeWidth={2} />
+                <LineIcon className="w-4 h-4" />
                 LINE {LINE_ID}
               </a>
               <a
@@ -642,9 +639,9 @@ export default async function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white text-[0.9rem] transition-all duration-300 hover:-translate-y-0.5"
-                style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.5)' }}
+                style={{ background: '#1877F2' }}
               >
-                <CircleDot className="w-4 h-4" strokeWidth={2} />
+                <FacebookIcon className="w-4 h-4" />
                 Facebook
               </a>
             </div>
