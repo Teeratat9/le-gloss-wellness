@@ -39,8 +39,11 @@ export default function GalleryCarousel() {
       const card = track.firstElementChild as HTMLElement | null;
       if (!card) return;
       const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const step = card.offsetWidth + gap;
-      setLayout({ step, visible: Math.max(1, Math.round((track.clientWidth + gap) / step)) });
+      // getBoundingClientRect keeps sub-pixel widths; offsetWidth rounds and
+      // the error accumulates across slides.
+      const step = card.getBoundingClientRect().width + gap;
+      const trackWidth = track.getBoundingClientRect().width;
+      setLayout({ step, visible: Math.max(1, Math.round((trackWidth + gap) / step)) });
     });
     observer.observe(track);
     return () => observer.disconnect();
