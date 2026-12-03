@@ -88,10 +88,6 @@ function getFacebookFeed(): Promise<FacebookPost[]> {
   return feed;
 }
 
-export async function getFacebookPosts(limit = 6): Promise<FacebookPost[]> {
-  return (await getFacebookFeed()).filter((post) => post.full_picture).slice(0, limit);
-}
-
 /** Posts tagged #รีวิวจากลูกค้าจริง (or #รีวิวลูกค้าจริง). */
 export async function getFacebookReviewPosts(limit = 60): Promise<FacebookPost[]> {
   return (await getFacebookFeed())

@@ -21,11 +21,10 @@ import Navbar from '@/components/Navbar';
 import GalleryCarousel from '@/components/GalleryCarousel';
 import RevealWrapper from '@/components/RevealWrapper';
 import AboutPhotoSlider from '@/components/AboutPhotoSlider';
-import LatestPosts from '@/components/LatestPosts';
 import ResultsSection from '@/components/ResultsSection';
 import KnowledgeSection from '@/components/KnowledgeSection';
 import FacebookReviewCards from '@/components/FacebookReviewCards';
-import { getFacebookPosts, getFacebookReviewPosts, getFacebookKnowledgePosts } from '@/lib/facebook';
+import { getFacebookReviewPosts, getFacebookKnowledgePosts } from '@/lib/facebook';
 import { asset } from '@/lib/config';
 
 // ── Clinic constants ─────────────────────────────────────────────
@@ -112,8 +111,7 @@ const testimonials = [
 ];
 
 export default async function Home() {
-  const [posts, reviewPosts, knowledgePosts] = await Promise.all([
-    getFacebookPosts(6),
+  const [reviewPosts, knowledgePosts] = await Promise.all([
     getFacebookReviewPosts(60),
     getFacebookKnowledgePosts(60),
   ]);
@@ -161,7 +159,7 @@ export default async function Home() {
           }),
         }}
       />
-      <Navbar showLatest={posts.length > 0} showResults={resultPosts.length > 0} />
+      <Navbar showResults={resultPosts.length > 0} />
 
       <main>
         <RevealWrapper>
@@ -434,9 +432,6 @@ export default async function Home() {
 
           {/* Before & After — #รีวิวจากลูกค้าจริง posts with photos */}
           <ResultsSection posts={resultPosts} />
-
-          {/* Latest Facebook posts — hidden when the feed is unavailable */}
-          <LatestPosts posts={posts} pageUrl={FB_URL} />
 
           {/* Knowledge — #เกร็ดความรู้... posts */}
           <KnowledgeSection facebookPosts={knowledgePosts} />
