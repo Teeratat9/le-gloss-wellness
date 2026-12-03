@@ -3,10 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Rebuild every 6 hours so the Facebook feed stays current (Facebook image
+  # Rebuild every hour so the Facebook feed stays current (Facebook image
   # URLs also expire after a few days). Times are UTC.
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 # Permissions needed for the GitHub Pages deployment
