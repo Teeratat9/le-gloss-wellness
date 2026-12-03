@@ -17,7 +17,18 @@ export default function RevealWrapper({ children }: { children: React.ReactNode 
       { threshold: 0.12 }
     );
     reveals.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    // Also watch elements added later (knowledge tab switches, "ดูเพิ่มเติม"),
+    // otherwise they keep .reveal's opacity: 0 and the section looks empty.
+    const mutations = new MutationObserver(() => {
+      document.querySelectorAll('.reveal:not(.visible)').forEach((el) => observer.observe(el));
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
   }, []);
 
   return <>{children}</>;
