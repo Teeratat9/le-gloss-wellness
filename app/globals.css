@@ -144,7 +144,7 @@
   --font-display: 'Cormorant Garamond', 'Trirong', serif;
   /* Thai at weight 300 is too thin to read at small sizes: font-light → 400 */
   --font-weight-light: 400;
-  --font-body: 'Prompt', sans-serif;
+  --font-body: 'Kanit', sans-serif;
 }
 
 /* Base element styles — kept in @layer base so Tailwind utility classes
