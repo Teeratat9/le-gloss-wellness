@@ -22,7 +22,10 @@ import GalleryCarousel from '@/components/GalleryCarousel';
 import RevealWrapper from '@/components/RevealWrapper';
 import AboutPhotoSlider from '@/components/AboutPhotoSlider';
 import LatestPosts from '@/components/LatestPosts';
-import { getFacebookPosts } from '@/lib/facebook';
+import ResultsSection from '@/components/ResultsSection';
+import KnowledgeSection from '@/components/KnowledgeSection';
+import FacebookReviewCards from '@/components/FacebookReviewCards';
+import { getFacebookPosts, getFacebookReviewPosts, getFacebookKnowledgePosts } from '@/lib/facebook';
 import { asset } from '@/lib/config';
 
 // ── Clinic constants ─────────────────────────────────────────────
@@ -109,7 +112,12 @@ const testimonials = [
 ];
 
 export default async function Home() {
-  const posts = await getFacebookPosts(6);
+  const [posts, reviewPosts, knowledgePosts] = await Promise.all([
+    getFacebookPosts(6),
+    getFacebookReviewPosts(60),
+    getFacebookKnowledgePosts(60),
+  ]);
+  const resultPosts = reviewPosts.filter((post) => post.full_picture);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -153,7 +161,7 @@ export default async function Home() {
           }),
         }}
       />
-      <Navbar showLatest={posts.length > 0} />
+      <Navbar showLatest={posts.length > 0} showResults={resultPosts.length > 0} />
 
       <main>
         <RevealWrapper>
@@ -424,8 +432,14 @@ export default async function Home() {
             </div>
           </section>
 
+          {/* Before & After — #รีวิวจากลูกค้าจริง posts with photos */}
+          <ResultsSection posts={resultPosts} />
+
           {/* Latest Facebook posts — hidden when the feed is unavailable */}
           <LatestPosts posts={posts} pageUrl={FB_URL} />
+
+          {/* Knowledge — #เกร็ดความรู้... posts */}
+          <KnowledgeSection facebookPosts={knowledgePosts} />
 
           {/* Reviews / Social proof */}
           <section id="reviews" className="bg-[var(--warm-white)]" style={{ padding: 'clamp(2.5rem, 8vw, 6rem) 4%' }}>
@@ -441,12 +455,14 @@ export default async function Home() {
                   className="text-[clamp(1.8rem,3.2vw,2.6rem)] font-normal text-[var(--black)] leading-tight mb-4"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  เสียงจาก <em className="not-italic text-[var(--gold)] font-medium">ลูกค้า</em>
+                  รีวิวความ<em className="not-italic text-[var(--gold)] font-medium">ประทับใจ</em>จากลูกค้า
                 </h2>
                 <p className="text-[0.92rem] font-light text-[var(--brown-light)]">
-                  ติดตามรีวิวและผลลัพธ์จริงเพิ่มเติมได้ที่ช่องทางโซเชียลของเรา
+                  ประสบการณ์จริงจากลูกค้าที่เลือกดูแลตัวเองกับ Le Gloss Wellness Clinic
                 </p>
               </div>
+
+              <FacebookReviewCards posts={reviewPosts.slice(0, 9)} />
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 {testimonials.map((t, i) => (

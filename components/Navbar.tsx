@@ -8,13 +8,22 @@ import { asset } from "@/lib/config";
 const navLinks = [
   { href: "#services", label: "บริการ" },
   { href: "#about", label: "เกี่ยวกับเรา" },
+  { href: "#results", label: "ผลลัพธ์" },
   { href: "#latest", label: "อัปเดต" },
   { href: "#reviews", label: "รีวิว" },
   { href: "#contact", label: "ติดต่อ" },
 ];
 
-export default function Navbar({ showLatest = false }: { showLatest?: boolean }) {
-  const links = showLatest ? navLinks : navLinks.filter((link) => link.href !== "#latest");
+export default function Navbar({
+  showLatest = false,
+  showResults = false,
+}: {
+  showLatest?: boolean;
+  showResults?: boolean;
+}) {
+  const links = navLinks.filter(
+    (link) => (showLatest || link.href !== "#latest") && (showResults || link.href !== "#results")
+  );
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
