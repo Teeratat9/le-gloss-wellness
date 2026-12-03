@@ -15,6 +15,7 @@ import {
   Sparkles,
   Star,
   Target,
+  ThumbsUp,
   UserRoundCheck,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
@@ -24,7 +25,7 @@ import AboutPhotoSlider from '@/components/AboutPhotoSlider';
 import ResultsSection from '@/components/ResultsSection';
 import KnowledgeSection from '@/components/KnowledgeSection';
 import FacebookReviewCards from '@/components/FacebookReviewCards';
-import { getFacebookReviewPosts, getFacebookKnowledgePosts } from '@/lib/facebook';
+import { getFacebookReviewPosts, getFacebookKnowledgePosts, getFacebookPageReviews } from '@/lib/facebook';
 import { asset } from '@/lib/config';
 
 // ── Clinic constants ─────────────────────────────────────────────
@@ -111,9 +112,10 @@ const testimonials = [
 ];
 
 export default async function Home() {
-  const [reviewPosts, knowledgePosts] = await Promise.all([
+  const [reviewPosts, knowledgePosts, pageReviews] = await Promise.all([
     getFacebookReviewPosts(60),
     getFacebookKnowledgePosts(60),
+    getFacebookPageReviews(12),
   ]);
   const resultPosts = reviewPosts.filter((post) => post.full_picture);
 
@@ -459,8 +461,32 @@ export default async function Home() {
 
               <FacebookReviewCards posts={reviewPosts.slice(0, 9)} />
 
+              {/* Facebook page recommendations; placeholders until the token can read them */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                {testimonials.map((t, i) => (
+                {pageReviews.length > 0 && pageReviews.map((r, i) => (
+                  <div
+                    key={i}
+                    className="bg-[var(--cream)] rounded-2xl p-7 border border-[var(--border-light)] reveal relative"
+                  >
+                    <Quote className="w-8 h-8 text-[var(--gold)] opacity-30 mb-3" strokeWidth={1.5} />
+                    <div className="inline-flex items-center gap-1.5 mb-3 text-[0.75rem] font-medium text-[var(--gold-dark)]">
+                      <ThumbsUp className="w-4 h-4" strokeWidth={2} /> แนะนำ Le Gloss Wellness Clinic
+                    </div>
+                    <p className="text-[0.9rem] font-light text-[var(--brown-text)] leading-relaxed mb-5 line-clamp-6">
+                      &ldquo;{r.review_text}&rdquo;
+                    </p>
+                    <div className="flex items-center justify-between border-t border-[var(--border-light)] pt-4 gap-3">
+                      <div className="min-w-0">
+                        <div className="text-[0.9rem] font-semibold text-[var(--black)] truncate" style={{ fontFamily: 'var(--font-display)' }}>{r.reviewer || 'ผู้ใช้ Facebook'}</div>
+                        <div className="text-[0.7rem] text-[var(--gray-warm)]">
+                          {new Date(r.created_time).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' })}
+                        </div>
+                      </div>
+                      <span className="text-[0.6rem] font-semibold px-2 py-0.5 rounded-lg bg-[rgba(59,89,152,0.1)] text-[#3b5998] flex-shrink-0">Facebook</span>
+                    </div>
+                  </div>
+                ))}
+                {pageReviews.length === 0 && testimonials.map((t, i) => (
                   <div
                     key={i}
                     className="bg-[var(--cream)] rounded-2xl p-7 border border-[var(--border-light)] reveal relative"

@@ -56,20 +56,32 @@ async function resolvePageToken(pageId: string, token: string): Promise<string> 
   return data.access_token || token;
 }
 
-async function fetchFeed(): Promise<FacebookPost[]> {
-  // Trim: a secret pasted with a trailing newline/space is a "Malformed access token".
-  const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
-  const accessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
-  if (!pageId || !accessToken) {
-    console.warn('Facebook credentials not configured — using manual snapshot');
-    return MANUAL_POSTS;
-  }
+let pageAuth: Promise<{ pageId: string; token: string } | null> | undefined;
 
+/** Page ID + page token from the env, resolved once per build. */
+function getPageAuth(): Promise<{ pageId: string; token: string } | null> {
+  pageAuth ??= (async () => {
+    // Trim: a secret pasted with a trailing newline/space is a "Malformed access token".
+    const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
+    const accessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+    if (!pageId || !accessToken) return null;
+    return { pageId, token: await resolvePageToken(pageId, accessToken) };
+  })();
+  return pageAuth;
+}
+
+async function fetchFeed(): Promise<FacebookPost[]> {
   try {
+    const auth = await getPageAuth();
+    if (!auth) {
+      console.warn('Facebook credentials not configured — using manual snapshot');
+      return MANUAL_POSTS;
+    }
+    const { pageId } = auth;
     const params = new URLSearchParams({
       fields: 'full_picture,message,created_time,permalink_url',
       limit: '100',
-      access_token: await resolvePageToken(pageId, accessToken),
+      access_token: auth.token,
     });
     const response = await fetch(
       `https://graph.facebook.com/${FACEBOOK_API_VERSION}/${pageId}/posts?${params.toString()}`
@@ -113,4 +125,47 @@ export async function getFacebookKnowledgePosts(limit = 60): Promise<FacebookKno
     if (entry) posts.push({ ...post, message: post.message, category: entry[0] });
   }
   return posts.slice(0, limit);
+}
+
+export interface FacebookPageReview {
+  created_time: string;
+  review_text: string;
+  reviewer?: string;
+}
+
+/**
+ * Recommendations left on the Facebook page ("แนะนำ" reviews).
+ * Needs a token with pages_read_user_content; without it this logs the API
+ * error and returns [] so the static testimonials are shown instead.
+ */
+export async function getFacebookPageReviews(limit = 12): Promise<FacebookPageReview[]> {
+  try {
+    const auth = await getPageAuth();
+    if (!auth) return [];
+    const params = new URLSearchParams({
+      fields: 'created_time,recommendation_type,review_text,reviewer{name}',
+      limit: '50',
+      access_token: auth.token,
+    });
+    const response = await fetch(
+      `https://graph.facebook.com/${FACEBOOK_API_VERSION}/${auth.pageId}/ratings?${params.toString()}`
+    );
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      console.warn('Facebook page reviews fetch failed:', response.status, body?.error?.message);
+      return [];
+    }
+    const data = (await response.json()) as {
+      data?: { created_time: string; recommendation_type?: string; review_text?: string; reviewer?: { name?: string } }[];
+    };
+    const reviews = (data.data || [])
+      .filter((r) => r.recommendation_type !== 'negative' && r.review_text?.trim())
+      .slice(0, limit)
+      .map((r) => ({ created_time: r.created_time, review_text: r.review_text!.trim(), reviewer: r.reviewer?.name }));
+    console.log(`Facebook: fetched ${reviews.length} page reviews`);
+    return reviews;
+  } catch (error) {
+    console.warn('Facebook page reviews fetch skipped:', error);
+    return [];
+  }
 }
