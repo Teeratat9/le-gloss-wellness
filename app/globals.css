@@ -1,11 +1,39 @@
 @import "tailwindcss";
 
 /* ────────────────────────────────────────────────────────────────
-   THEMES — switchable via data-theme on <html>. Default = "gold".
-   All three are luxury variants on white / gold / light-brown, each
-   with a soft light-blue accent, matching the Le Gloss CI.
+   THEMES — switchable via data-theme on <html>. Default = "ci".
+   "ci" uses the Le Gloss brand colours; the other three are earlier
+   luxury variants on white / gold / light-brown.
    ──────────────────────────────────────────────────────────────── */
 :root,
+:root[data-theme="ci"] {
+  /* Le Gloss CI — brown #774C2A, brown-dark #3F2315, red #A30015,
+     text #594D49, bg #BA998B. Text tokens keep ≥4.5:1 contrast on cream;
+     #BA998B is decorative only (2.5:1 on cream). */
+  --gold-bright: #BA998B;
+  --gold: #774C2A;
+  --gold-dark: #3F2315;
+  --gold-deep: #3F2315;
+  --bronze: #774C2A;
+  --cream: #FBF6F3;
+  --cream-dark: #F2E7E1;
+  --beige: #E6D6CD;
+  --warm-white: #FFFCFA;
+  --black: #3F2315;
+  --charcoal: #3F2315;
+  --brown-text: #594D49;
+  --brown-light: #6F5E57;
+  --gray-warm: #7A6A63;
+  --border-light: #E7D9D1;
+  --sky-soft: #F3ECE8;
+  --sky: #D9C5BB;
+  --sky-deep: #774C2A;
+  --cta: #A30015;
+  --cta-hover: #7E0010;
+  --coral: #A30015;
+  --coral-hover: #7E0010;
+}
+
 :root[data-theme="gold"] {
   /* Signature Gold — warm classic gold on cream */
   --gold-bright: #D9B36A;
@@ -112,7 +140,10 @@
   --color-coral: var(--coral);
   --color-coral-hover: var(--coral-hover);
   --font-logo: 'Cinzel', serif;
-  --font-display: 'Cormorant Garamond', serif;
+  /* Latin glyphs in Cormorant Garamond, Thai glyphs fall through to Trirong */
+  --font-display: 'Cormorant Garamond', 'Trirong', serif;
+  /* Thai at weight 300 is too thin to read at small sizes: font-light → 400 */
+  --font-weight-light: 400;
   --font-body: 'Prompt', sans-serif;
 }
 
@@ -169,6 +200,17 @@
   ::-webkit-scrollbar-thumb:hover {
     background: var(--gray-warm);
   }
+}
+
+/* Heading weights for Thai readability (Trirong 500 for h1–h2, 600 for h3).
+   Unlayered on purpose so it wins over font-normal utilities on headings. */
+h1,
+h2 {
+  font-weight: 500;
+}
+
+h3 {
+  font-weight: 600;
 }
 
 @keyframes fadeUp {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Palette, Check, X } from "lucide-react";
 
-type ThemeKey = "gold" | "rose" | "blue";
+type ThemeKey = "ci" | "gold" | "rose" | "blue";
 
 const THEMES: {
   key: ThemeKey;
@@ -11,6 +11,7 @@ const THEMES: {
   nameEn: string;
   swatches: string[];
 }[] = [
+  { key: "ci", nameTh: "น้ำตาล CI", nameEn: "Le Gloss CI", swatches: ["#FBF6F3", "#774C2A", "#A30015"] },
   { key: "gold", nameTh: "ทองคลาสสิก", nameEn: "Signature Gold", swatches: ["#FDF8F0", "#C08B3E", "#6E4A24"] },
   { key: "rose", nameTh: "โรสโกลด์", nameEn: "Rose Champagne", swatches: ["#FDF6F1", "#C89A72", "#7C5638"] },
   { key: "blue", nameTh: "บลูเพิร์ล", nameEn: "Azure Pearl", swatches: ["#F3F7FA", "#BE9A54", "#4A87AB"] },
@@ -20,7 +21,7 @@ const STORAGE_KEY = "legloss-theme";
 
 export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<ThemeKey>("gold");
+  const [theme, setTheme] = useState<ThemeKey>("ci");
 
   useEffect(() => {
     try {

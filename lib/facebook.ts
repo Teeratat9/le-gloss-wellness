@@ -45,14 +45,21 @@ function hasExactHashtag(message: string, hashtag: string): boolean {
 async function resolvePageToken(pageId: string, token: string): Promise<string> {
   const params = new URLSearchParams({ fields: 'access_token', access_token: token });
   const response = await fetch(`https://graph.facebook.com/${FACEBOOK_API_VERSION}/${pageId}?${params.toString()}`);
-  if (!response.ok) return token;
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    console.warn('Facebook token exchange failed, using token as given:', response.status, body?.error?.message);
+    return token;
+  }
   const data = (await response.json()) as { access_token?: string };
+  // Never log token values — only which kind is used.
+  console.log(data.access_token ? 'Facebook: exchanged token for page token' : 'Facebook: using token as page token');
   return data.access_token || token;
 }
 
 async function fetchFeed(): Promise<FacebookPost[]> {
-  const pageId = process.env.FACEBOOK_PAGE_ID;
-  const accessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
+  // Trim: a secret pasted with a trailing newline/space is a "Malformed access token".
+  const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
+  const accessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
   if (!pageId || !accessToken) {
     console.warn('Facebook credentials not configured — using manual snapshot');
     return MANUAL_POSTS;
@@ -73,6 +80,7 @@ async function fetchFeed(): Promise<FacebookPost[]> {
       return MANUAL_POSTS;
     }
     const data = (await response.json()) as { data?: FacebookPost[] };
+    console.log(`Facebook: fetched ${data.data?.length ?? 0} live posts`);
     return data.data || [];
   } catch (error) {
     console.warn('Facebook posts fetch skipped, using manual snapshot:', error);
